@@ -72,6 +72,7 @@ export class PanelControl {
 		const linked = this.panelSetElement;
 
 		this._log(`Initialized (${linked ? 'linked to a PanelSet' : 'no PanelSet found yet'}${this._isTablist ? ', tablist keyboard nav' : ''})`);
+		this._checkFocusgroup();
 	}
 
 	/**
@@ -195,7 +196,12 @@ export class PanelControl {
 	private _enabled = (tab: HTMLElement): boolean =>
 		tab.getAttribute('aria-disabled') !== 'true' && !tab.hidden;
 
-	// Roving tabindex: only the given tab is in the tab order.
+	// The words of the strip's own focusgroup attribute. Empty without one.
+	private _focusgroup(): Set<string> {
+		return new Set(this.element.getAttribute('focusgroup')?.split(/\s+/));
+	}
+
+	// Roving tabindex: only the given tab is in the tab order. A browser's own focusgroup skips tabindex="-1", so it finds the same single tab stop.
 	private _setRoving(active: HTMLElement) {
 		this._tabs().forEach(tab => { tab.tabIndex = tab === active ? 0 : -1; });
 	}
@@ -214,9 +220,21 @@ export class PanelControl {
 		if (!tabs.length) return;
 		// The tab stop starts on the tab marked selected, or on the first one.
 		const active = tabs.find(t => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+		const { signal } = this._controller;
+		if (this.element.hasAttribute('focusgroup')) this.element.addEventListener('focusout', this._onFocusout, { signal });
 		this._setRoving(active);
-		this.element.addEventListener('keydown', this._onKeydown, { signal: this._controller.signal });
+		this.element.addEventListener('keydown', this._onKeydown, { signal });
 		// Keeping the tab stop in step with ps:activationcomplete happens in _onElementResolved, once the PanelSet element is known, which can be after init.
+	}
+
+	// Debug hints for a focusgroup that works in Chrome but not everywhere, or not as the markup suggests.
+	private _checkFocusgroup() {
+		if (!this.element.hasAttribute('focusgroup')) return;
+		if (!this._isTablist) {
+			this._log('focusgroup without role="tablist": browsers without focusgroup get no arrow keys.');
+		} else if (this.element.getAttribute('aria-orientation') === 'vertical' && !this._focusgroup().has('block')) {
+			this._log('focusgroup without "block": the arrow keys are Left and Right, also with aria-orientation="vertical".');
+		}
 	}
 
 	private _onActivation = (e: CustomEvent<{ panelId: string }>) => {
@@ -224,20 +242,33 @@ export class PanelControl {
 		if (tab) this._setRoving(tab);
 	};
 
+	// For nomemory: once focus leaves the strip, Tab comes back in on the selected tab.
+	private _onFocusout = (e: FocusEvent) => {
+		if (!this._focusgroup().has('nomemory') || this.element.contains(e.relatedTarget as Node | null)) return;
+		const selected = this._tabs().find(t => t.getAttribute('aria-selected') === 'true' && this._enabled(t));
+		if (selected) this._setRoving(selected);
+	};
+
 	private _onKeydown = (e: KeyboardEvent) => {
 		const tabs = this._tabs().filter(this._enabled);
 		if (!tabs.length) return;
 
-		const vertical = this.element.getAttribute('aria-orientation') === 'vertical';
+		// Also with a focusgroup, since Chrome lets caret browsing win over its own. Its words decide, as in Chrome: "block", "nowrap".
+		const fg = this._focusgroup();
+		const vertical = this.element.hasAttribute('focusgroup')
+			? fg.has('block')
+			: this.element.getAttribute('aria-orientation') === 'vertical';
+		const wrap = !fg.has('nowrap');
 		const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
 		const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft';
 
 		const idx = tabs.indexOf(document.activeElement as HTMLElement);
+		const last = tabs.length - 1;
 		let target: HTMLElement | undefined;
 
 		switch (e.key) {
-			case nextKey: target = tabs[(idx + 1) % tabs.length]; break;
-			case prevKey: target = tabs[(idx - 1 + tabs.length) % tabs.length]; break;
+			case nextKey: target = tabs[wrap ? (idx + 1) % tabs.length : Math.min(idx + 1, last)]; break;
+			case prevKey: target = tabs[wrap ? (idx - 1 + tabs.length) % tabs.length : Math.max(idx - 1, 0)]; break;
 			case 'Home':  target = tabs[0]; break;
 			case 'End':   target = tabs[tabs.length - 1]; break;
 			case 'Enter':

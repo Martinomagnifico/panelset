@@ -1,18 +1,27 @@
 block scripts
 	if isProd
-		script(src=`${basePath}assets/scripts/copybutton.js` vite-ignore)
-		script(src=`${basePath}assets/scripts/anchorlink.js` vite-ignore)
-		script(src=`${basePath}assets/scripts/install-wizard.js` vite-ignore)
-		script(src=`${basePath}assets/scripts/main.js` vite-ignore defer)
+		if page.hasCopy
+			script(src=`${basePath}assets/scripts/copybutton.js` vite-ignore)
+		if page.hasAnchors
+			script(src=`${basePath}assets/scripts/anchorlink.js` vite-ignore)
+		if page.hasInstallWizard
+			script(src=`${basePath}assets/scripts/install-wizard.js` vite-ignore)
+		if page.hasSidebar
+			script(src=`${basePath}assets/scripts/main.js` vite-ignore defer)
 		script(src=`${basePath}lib/panelset.js` vite-ignore)
-		script.
-			Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
+		if page.hasSidebar
+			script.
+				Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
 
 	else
-		script(type="module" src="/src/assets/scripts/copybutton.js")
-		script(type="module" src="/src/assets/scripts/anchorlink.js")
-		script(type="module" src="/src/assets/scripts/install-wizard.js")
-		script(type="module" src="/src/assets/scripts/main.js")
-		script(type="module").
-			import { Panel } from 'panelset';
-			Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });
+		if page.hasCopy
+			script(type="module" src="/src/assets/scripts/copybutton.js")
+		if page.hasAnchors
+			script(type="module" src="/src/assets/scripts/anchorlink.js")
+		if page.hasInstallWizard
+			script(type="module" src="/src/assets/scripts/install-wizard.js")
+		if page.hasSidebar
+			script(type="module" src="/src/assets/scripts/main.js")
+			script(type="module").
+				import { Panel } from 'panelset';
+				Panel.init('.docs-sidebar [data-panel]', { returnFocus: false });

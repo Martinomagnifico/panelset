@@ -124,7 +124,6 @@ append styles
 
 append scripts
 	if isProd
-		script(src=`${basePath}lib/panelset.js` vite-ignore)
 		script.
 			Panel.init('.docs-content [data-panel]');
 	else

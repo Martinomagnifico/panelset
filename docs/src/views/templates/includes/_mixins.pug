@@ -50,6 +50,7 @@ mixin collapse(headinglevel, title)
 
 
 mixin anchor(tag, id)
+	- page.hasAnchors = true
 	- tag = tag || 'h2'
 	- var title = ''
 	- if (attributes.title) title = attributes.title
@@ -89,6 +90,7 @@ mixin section(title, shorttitle)
 	section(id=id)
 		.container
 			if title
+				- page.hasAnchors = true
 				h2.heading-anchor!= title
 					a(href=`#${id}` aria-label="Copy link to section" data-tooltip="Copy link")
 						svg(xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round")
@@ -232,6 +234,7 @@ mixin n()
 	= "\n"
 
 mixin codeblock(type, label, lines)
+	- page.hasCopy = true
 	- label = label || type
 	- var oldBuf = pug_html;
 	- pug_html = '';
@@ -299,6 +302,8 @@ mixin logoicon
 // Installing/using
 
 mixin installWizard(name, imports)
+	- page.hasInstallWizard = true
+	- page.hasCopy = true
 	- const cdn = 'https://cdn.jsdelivr.net/npm/panelset@latest/dist'
 	- const dl = 'https://github.com/martinomagnifico/panelset/releases/latest/download/panelset.zip'
 	-

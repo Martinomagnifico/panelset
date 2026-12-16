@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.12] - 2026-12-16
+
+### Added
+- PanelControl follows the words of a `focusgroup` attribute on the tab strip, in every browser. It keeps handling the arrow keys itself, so the strip also works with caret browsing on.
+
+
 ## [1.2.11] - 2026-11-13
 
 ### Changed

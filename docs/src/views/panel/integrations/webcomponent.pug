@@ -104,9 +104,8 @@ block content
 		p It is safe to call #[code register()] multiple times. It skips any name that is already defined.
 
 append scripts
-	if isProd
-		script(src=`${basePath}lib/panelset.js` vite-ignore)
-	else
+	//- In production, the IIFE in _scripts.pug already calls register().
+	if !isProd
 		script(type="module").
 			import { register } from 'panelset';
 			register();

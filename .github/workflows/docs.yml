@@ -3,13 +3,14 @@ name: Docs
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   docs:
     runs-on: ubuntu-latest
@@ -29,5 +30,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/dist
+          name: github-pages-${{ github.run_attempt }}
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

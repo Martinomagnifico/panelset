@@ -1,6 +1,6 @@
 {
   "name": "panelset",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "description": "Flexible panel management with smooth transitions",
   "type": "module",
   "sideEffects": [

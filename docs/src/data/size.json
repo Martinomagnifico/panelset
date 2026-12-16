@@ -1,14 +1,14 @@
 {
 	"size": {
-		"js": 11.19,
+		"js": 11.43,
 		"css": 1.99,
-		"total": 13.18,
+		"total": 13.42,
 		"entries": {
 			"Panel": 5.3,
 			"PanelSet": 6.91,
-			"PanelControl": 2.06,
+			"PanelControl": 2.32,
 			"Panel + PanelSet": 9.99,
-			"All three": 11.19,
+			"All three": 11.43,
 			"Stylesheet (CSS)": 1.99
 		}
 	}

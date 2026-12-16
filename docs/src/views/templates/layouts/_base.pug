@@ -8,9 +8,12 @@ block variables
 +html
 	include ../includes/_head
 	body
+		//- The first Tab stop
+		a.skip-link(href="#content") Skip to main content
 		.docs-layout
+			- page.hasSidebar = true
 			include /views/templates/includes/_sidebar.pug
-			main.docs-content
+			main#content.docs-content(tabindex="-1")
 				+githubcorner
 				block content
 		include ../includes/_scripts

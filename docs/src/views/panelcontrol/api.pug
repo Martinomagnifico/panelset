@@ -131,11 +131,3 @@ block content
 
 			const control = new PanelControl('#my-tabs', { activation: 'auto' });
 			control.setTabState('step-2', 'disabled');
-
-
-append scripts
-	if isProd
-		script(src=`${basePath}lib/panelset.js` vite-ignore)
-	else
-		script(type="module").
-			import 'panelset';

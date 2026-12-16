@@ -28,6 +28,29 @@ block content
 
 		p Manual and auto activation (and why auto self-downgrades) are covered on the #[a(href=url('/panelcontrol/activation.html')) Activation] page.
 
+	+section("The focusgroup attribute", "focusgroup")
+		p Chrome and Edge support the #[code focusgroup] attribute since version 150. With it, the browser handles the arrow keys and the single Tab stop of a group of buttons. A tab strip with a #[code focusgroup] works with PanelControl too.
+
+		+codeblock('HTML')
+			div(role="tablist" data-panelcontrol focusgroup="tablist nomemory" aria-label="Settings sections")
+				button(role="tab" aria-controls="panel-1" aria-selected="true") Overview
+				button(role="tab" aria-controls="panel-2") Security
+
+		p PanelControl still handles the arrow keys itself, also in Chrome and Edge. If caret browsing is on (“Navigate pages with a text cursor”), Chrome moves a text cursor instead of using #[code focusgroup], and the strip would stop working. Because PanelControl handles the keys, the strip works the same in every browser, with or without caret browsing.
+
+		h3 The words in the attribute
+		p PanelControl follows the words in #[code focusgroup], the way Chrome does:
+		ul
+			li #[code block]: #[strong Up] and #[strong Down] move between the tabs. Without it, #[strong Left] and #[strong Right] do.
+			li #[code nowrap]: the arrow keys stop at the first and the last tab.
+			li #[code nomemory]: #[strong Tab] comes back in on the selected tab. Without it, #[strong Tab] comes back in on the tab that had focus last.
+
+		h3 Roles
+		p A browser with #[code focusgroup] can work out the roles of the tabs by itself, but the other browsers can’t. PanelControl finds the tabs by their role, so the strip needs #[code role="tablist"] and each tab #[code role="tab"]. Without them, PanelControl only listens to clicks, and browsers without #[code focusgroup] get no arrow keys at all. In #[code debug] mode, PanelControl says so in the console.
+
+		h3 Vertical strips
+		p #[code aria-orientation="vertical"] doesn’t change the arrow keys of a #[code focusgroup]: PanelControl only looks at #[code block], as Chrome does. A vertical strip with a #[code focusgroup] needs #[code block] as well, as in #[code focusgroup="tablist block"].
+
 	+section("Selection state")
 		p Selection of triggers is managed by PanelSet. So if a user clicks a real tab (a #[code role="tab"] inside a #[code role="tablist"]), it gets #[code [aria-selected="true"]] while the previous tab gets #[code [aria-selected="false"]]. Triggers that are not tabs get #[code [aria-current="true"]] on the active one instead, since #[code aria-selected] is only valid on tabs. That is all automatic. PanelControl adds a bit to that: it makes sure the #[code [tabindex]] is also correct during tabbing.
 

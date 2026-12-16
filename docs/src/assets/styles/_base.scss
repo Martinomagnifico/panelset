@@ -28,3 +28,30 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+// Out of view until it has focus. Above the sticky header and the drawer's backdrop.
+.skip-link {
+	position: fixed;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 100;
+	padding: 0.5rem 1rem;
+	border-radius: 4px;
+	background: var(--bg-surface);
+	color: var(--text-default);
+	box-shadow: 0 4px 12px var(--special-shadow-dark);
+	translate: 0 calc(-100% - 1rem);
+
+	&:focus {
+		translate: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+
+// The skip link moves focus here. The outline would go round the whole page.
+#content:focus {
+	outline: none;
+}

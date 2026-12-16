@@ -169,12 +169,3 @@ block content
 			};
 
 			const panel = new Panel('#my-panel', config);
-
-
-append scripts
-	if isProd
-		script(src=`${basePath}lib/panelset.js` vite-ignore)
-	else
-		script(type="module").
-			import { Panel } from 'panelset';
-			Panel.init({ debug: true });

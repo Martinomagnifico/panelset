@@ -230,7 +230,6 @@ append scripts
 	if isProd
 		script(src=`${basePath}assets/scripts/example.js` vite-ignore)
 		script(src=`${basePath}assets/scripts/example-accessibility.js` vite-ignore)
-		script(src=`${basePath}lib/panelset.js` vite-ignore)
 		script.
 			new PanelSet('#a11y-heading-demo', { autoFocus: 'heading' });
 			new PanelSet('#a11y-first-demo', { autoFocus: 'first' });

@@ -6,3 +6,5 @@ dist/
 .claude
 .claude_cache
 .claude_cache_*
+briefs/
+lab/

@@ -117,7 +117,6 @@ block content
 
 append scripts
 	if isProd
-		script(src=`${basePath}lib/panelset.js` vite-ignore)
 		script.
 			Panel.init('.docs-content [data-panel]');
 		script(src=`${basePath}assets/scripts/example-static.js` vite-ignore)
