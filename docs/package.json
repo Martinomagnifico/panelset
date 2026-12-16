@@ -17,6 +17,7 @@
   "devDependencies": {
     "@vituum/vite-plugin-pug": "^2.0.1",
     "sass": "^1.97.3",
+    "shiki": "^4.6.1",
     "terser": "^5.46.0",
     "typescript": "^5.9.3",
     "vite": "^8.3.4",

@@ -95,48 +95,101 @@ dl.horizontal {
 	}
 }
 
-// A block that JS writes itself is kept away from hljs (see _scripts.pug), so it never gets the .hljs class, and without that class the inline-code background above shows through. Clear it here. It needs `pre code.live-code` to out-rank `.card code`.
+// A block that JS writes itself (.live-code) has no .shiki class, so clear the inline-code background here. It needs `pre code.live-code` to out-rank `.card code`.
 pre code.live-code {
 	background: none;
 	padding: 0;
 	tab-size: 2;
 }
 
-.hljs {
+pre.shiki {
+	color: var(--shiki-light);
+	background-color: var(--shiki-light-bg);
+	padding-inline: 0;
 	tab-size: 2;
+}
 
-	pre &:is(code) {
-		padding: 0;
-		background: none;
-	}
+.code-block pre.shiki {
+	background-color: transparent;
+}
 
-	&-ln {
-		td.hljs-ln-numbers {
-			-webkit-touch-callout: none;
-			-webkit-user-select: none;
-			-khtml-user-select: none;
-			-moz-user-select: none;
-			-ms-user-select: none;
-			user-select: none;
-			text-align: right;
-			color: var(--text-muted);
-			opacity: 0.5;
-			padding-right: 1.5rem;
-			vertical-align: top;
-		}
-		&-code {
-			padding-left: 10px;
-		}
-	}
-	&-attribute, &-doctag, &-keyword, &-meta &-keyword,
-	&-name, &-selector-tag, &-section, &-title {
-		font-weight: 600;
+.shiki span {
+	color: var(--shiki-light);
+}
+
+.shiki .sb {
+	font-weight: 600;
+}
+
+// High enough specificity to out-rank `.card .card code`.
+.code-block pre.shiki code,
+pre.shiki code {
+	display: block;
+	padding: 0;
+	background: none;
+	white-space: normal;
+	counter-reset: line;
+}
+
+.shiki .line {
+	display: block;
+	padding-inline: 1rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	min-height: 1lh;
+}
+
+pre.shiki code:has(.line + .line) .line {
+	position: relative;
+	padding-left: 3.75rem;
+	counter-increment: line;
+
+	&::before {
+		content: counter(line);
+		position: absolute;
+		left: 1rem;
+		top: 0;
+		width: 1.5rem;
+		text-align: right;
+		color: var(--text-muted);
+		opacity: 0.5;
+		user-select: none;
+		-webkit-user-select: none;
+		pointer-events: none;
 	}
 }
 
-.hljs-code, .hljs-comment, .hljs-formula {
-	color: light-dark(var(--text-muted), white);
-	opacity: 0.8;
+@media screen and (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) pre.shiki {
+		color: var(--shiki-dark);
+		background-color: var(--shiki-dark-bg);
+	}
+	:root:not([data-theme='light']) .code-block pre.shiki {
+		background-color: transparent;
+	}
+	:root:not([data-theme='light']) .shiki span {
+		color: var(--shiki-dark);
+	}
+}
+
+[data-theme='dark'] pre.shiki {
+	color: var(--shiki-dark);
+	background-color: var(--shiki-dark-bg);
+}
+[data-theme='dark'] .code-block pre.shiki {
+	background-color: transparent;
+}
+[data-theme='dark'] .shiki span {
+	color: var(--shiki-dark);
+}
+
+// In a code block with picked-out lines, the other lines are grey, without syntax colours. Not faded, so they stay readable.
+pre.shiki.has-highlighted-lines .line:not(.highlighted) {
+	&,
+	span {
+		color: var(--code-dim);
+		font-weight: 400;
+	}
 }
 
 

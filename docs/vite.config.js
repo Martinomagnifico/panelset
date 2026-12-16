@@ -4,6 +4,7 @@ import { readFileSync } from "fs";
 import vituum from "vituum";
 import pug from '@vituum/vite-plugin-pug';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { highlight, highlightTemplate } from './src/build/highlight.js';
 
 const navData = JSON.parse(readFileSync(new URL('./src/data/nav.json', import.meta.url), 'utf-8'));
 const SITE_URL = 'https://martinomagnifico.github.io/panelset/';
@@ -98,6 +99,8 @@ export default defineConfig(({ mode }) => {
 					url: (h) => (isProd ? '/panelset/' : '/') + String(h).replace(/^\//, ''),
 					sidebar: navData,
 					version,
+					highlight,
+					highlightTemplate,
 				},
 	            options: {
 	                pretty: true,

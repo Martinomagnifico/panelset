@@ -3,10 +3,13 @@
   background: color-mix(in srgb, var(--text-tinted), transparent 70%);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+// Layered so unlayered :where() defaults in panelset.css win even when Vite appends docs.css after lib/panelset.css.
+@layer reset {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 }
 
 body {

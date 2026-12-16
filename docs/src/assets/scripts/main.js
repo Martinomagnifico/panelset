@@ -44,8 +44,3 @@ document.addEventListener('DOMContentLoaded', () => {
 	// Resizing to desktop makes it static, which is not a close, so release here.
 	nav.addEventListener('panel:staticchange', () => modal(false));
 });
-
-// Highlight. Exclude the install wizard, and any block JS writes itself (.live-code): hljs rebuilds a block from its text, which would throw away the <mark> elements the static demo puts there.
-hljs.configure({ cssSelector: 'pre code:not(.iw-code):not(.live-code)' });
-hljs.highlightAll();
-hljs.initLineNumbersOnLoad();

@@ -7,20 +7,10 @@ document.addEventListener('click', async (e) => {
 	const demo = button.closest('.code-block');
 	if (!demo) return;
 
-	const codeContainer = demo.querySelector('pre code');
+	const codeContainer = demo.querySelector('pre');
 	if (!codeContainer) return;
 
-	let content = null;
-
-	const hljsTable = codeContainer.querySelector("table.hljs-ln");
-	if (hljsTable) {
-		// Extract only code content, not line numbers
-		content = Array.from(hljsTable.querySelectorAll("td.hljs-ln-code"))
-			.map((cell) => cell.textContent)
-			.join("\n");
-	} else {
-		content = codeContainer.textContent.replace(/^\s+|\s+$/g, "");
-	}
+	const content = codeContainer.textContent.replace(/^\n+|\n+$/g, '');
 
 	const originalContent = button.innerHTML;
 	

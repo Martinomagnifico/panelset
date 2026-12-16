@@ -217,24 +217,6 @@ mixin examplepilltabs(id)
 	};
 
 
-mixin escape()
-	- var oldBuf = pug_html;
-	- pug_html = '';
-	block
-	- pug_html = oldBuf + pug.escape(pug_html);
-
-
-mixin reindent_block_html()
-	- var oldBuf = pug_html;
-	- pug_html = '';
-	block
-	- var rawPugSource = pug_html;
-	- pug_html = oldBuf;
-	- var deindentedCode = reindentCode(rawPugSource)
-	- pug_html += deindentedCode
-
-
-
 mixin close(label)
 	- label = label || 'Close'
 	button.close(data-panel-close aria-label=label)
@@ -249,18 +231,19 @@ mixin close(label)
 mixin n()
 	= "\n"
 
-mixin codeblock(type, label)
+mixin codeblock(type, label, lines)
 	- label = label || type
+	- var oldBuf = pug_html;
+	- pug_html = '';
+	if block
+		block
+	- var raw = pug_html;
+	- pug_html = oldBuf;
 	.code-block
 		.code-header
 			| #{label}
 			button.copy Copy
-		pre
-			code(class=`language-${type}`)
-				if block
-					+escape()
-						+reindent_block_html()
-							block
+		!= highlight(reindentCode(raw), type, lines)
 
 
 mixin coffee()
@@ -318,8 +301,51 @@ mixin logoicon
 mixin installWizard(name, imports)
 	- const cdn = 'https://cdn.jsdelivr.net/npm/panelset@latest/dist'
 	- const dl = 'https://github.com/martinomagnifico/panelset/releases/latest/download/panelset.zip'
+	-
+		const iwSnippets = {
+			'npm:esm:api': {
+				lang: 'js',
+				label: 'JS',
+				code: `import { ${imports} } from 'panelset';\nimport 'panelset/style.css';`,
+			},
+			'npm:esm:wc': {
+				lang: 'js',
+				label: 'JS',
+				code: `import { ${imports}, register } from 'panelset';\nimport 'panelset/style.css';\n\nregister();`,
+			},
+			'download:esm:api': {
+				lang: 'js',
+				label: 'JS',
+				code: `// Copy the whole esm/ folder\nimport { ${imports} } from './esm/index.js';\nimport './panelset.css';`,
+			},
+			'download:esm:wc': {
+				lang: 'js',
+				label: 'JS',
+				code: `// Copy the whole esm/ folder\nimport { ${imports}, register } from './esm/index.js';\nimport './panelset.css';\n\nregister();`,
+			},
+			'download:iife:api': {
+				lang: 'html',
+				label: 'HTML',
+				code: '<link rel="stylesheet" href="panelset.css">\n<script src="panelset.js"></script>',
+			},
+			'download:iife:wc': {
+				lang: 'html',
+				label: 'HTML',
+				code: '<link rel="stylesheet" href="panelset.css">\n<script src="panelset.js"></script>\n<!-- custom elements are registered automatically -->',
+			},
+			'cdn:iife:api': {
+				lang: 'html',
+				label: 'HTML',
+				code: `<link rel="stylesheet" href="${cdn}/panelset.css">\n<script src="${cdn}/panelset.js"></script>`,
+			},
+			'cdn:iife:wc': {
+				lang: 'html',
+				label: 'HTML',
+				code: `<link rel="stylesheet" href="${cdn}/panelset.css">\n<script src="${cdn}/panelset.js"></script>\n<!-- custom elements are registered automatically -->`,
+			},
+		};
 
-	.card.no-padding.install-wizard(data-iw-imports=imports data-iw-cdn=cdn)
+	.card.no-padding.install-wizard
 		div(role="tablist").tabs
 			button(role="tab" aria-controls="iw-npm") npm
 			button(role="tab" aria-controls="iw-download") Download
@@ -336,7 +362,7 @@ mixin installWizard(name, imports)
 								.code-header
 									| Terminal
 									button.copy Copy
-								pre: code npm install panelset
+								!= highlight('npm install panelset', 'bash')
 						+arrow
 						div.column.gap-1
 							h3 Using #{name}
@@ -359,9 +385,13 @@ mixin installWizard(name, imports)
 											option.choice(value="wc") Web Component
 							.code-block
 								.code-header
-									span.iw-lang
+									span.iw-lang= iwSnippets['npm:esm:api'].label
 									button.copy Copy
-								pre: code.iw-code
+								.iw-output
+									!= highlight(iwSnippets['npm:esm:api'].code, iwSnippets['npm:esm:api'].lang)
+								each key in ['npm:esm:api', 'npm:esm:wc']
+									template(data-snippet=key data-lang=iwSnippets[key].label)
+										!= highlight(iwSnippets[key].code, iwSnippets[key].lang)
 
 				div(role="tabpanel" id="iw-download" hidden data-iw-source="download")
 					.column.gap-2
@@ -391,9 +421,13 @@ mixin installWizard(name, imports)
 											option.choice(value="wc") Web Component
 							.code-block
 								.code-header
-									span.iw-lang
+									span.iw-lang= iwSnippets['download:esm:api'].label
 									button.copy Copy
-								pre: code.iw-code
+								.iw-output
+									!= highlight(iwSnippets['download:esm:api'].code, iwSnippets['download:esm:api'].lang)
+								each key in ['download:esm:api', 'download:esm:wc', 'download:iife:api', 'download:iife:wc']
+									template(data-snippet=key data-lang=iwSnippets[key].label)
+										!= highlight(iwSnippets[key].code, iwSnippets[key].lang)
 
 				div(role="tabpanel" id="iw-cdn" hidden data-iw-source="cdn")
 					.column.gap-2
@@ -402,7 +436,7 @@ mixin installWizard(name, imports)
 							p No download needed. Files are served directly from #[a(href="https://www.jsdelivr.com/") jsDelivr].
 							.code-block
 								.code-header Base URL
-								pre: code= cdn + '/'
+								!= highlight(cdn + '/', 'text')
 						+arrow
 						.column.gap-1
 							h3 Using #{name}
@@ -425,9 +459,13 @@ mixin installWizard(name, imports)
 											option.choice(value="wc") Web Component
 							.code-block
 								.code-header
-									span.iw-lang
+									span.iw-lang= iwSnippets['cdn:iife:api'].label
 									button.copy Copy
-								pre: code.iw-code
+								.iw-output
+									!= highlight(iwSnippets['cdn:iife:api'].code, iwSnippets['cdn:iife:api'].lang)
+								each key in ['cdn:iife:api', 'cdn:iife:wc']
+									template(data-snippet=key data-lang=iwSnippets[key].label)
+										!= highlight(iwSnippets[key].code, iwSnippets[key].lang)
 
 
 

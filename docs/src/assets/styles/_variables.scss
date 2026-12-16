@@ -95,6 +95,8 @@
 
 	//-----// 
 	--doc-code-transparent: light-dark(oklch(from var(--color-tint-700) l c h / 0.08), oklch(from var(--color-tint-100) l c h / 0.1));
+	// Grey, for code that matters less: 4.5:1 or more on the code background, also under the dark mode's 80%.
+	--code-dim: light-dark(oklch(0.5 0 0), oklch(0.8 0 0));
 
 	--special-demoblock: var(--color-special-tint-300);
 	--special-normal: light-dark(var(--color-special-tint-600), var(--color-special-tint-300));
